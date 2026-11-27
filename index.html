@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solicitudes de diarios · CENDOC · Biblioteca Mayor UNC</title>
+<style>
+  :root {
+    --bordo: #71160e; --amarillo: #F3D89078;
+    --bg: #fbfaf8; --panel: #ffffff; --fg: #1c1917; --muted: #78716c; --line: #ece7df;
+    --c1: var(--bordo); --c2: #b8746c; --c3: #d6d3d1; --warn: #F3D890; --soft: var(--amarillo); --track: #f6efe0;
+    --r: 16px; --gap: clamp(14px, 3vw, 24px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #120f0e; --panel: #1b1715; --fg: #f5f0ea; --muted: #a8a29e; --line: #2e2723; --c1: #d0675b; --c2: #8a3a31; --c3: #44403c; --soft: #F3D89026; --track: #2a221d; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: clamp(20px, 5vw, 56px) clamp(16px, 4vw, 32px) 56px; display: flex; flex-direction: column; gap: var(--gap); }
+  .hdr { display: flex; gap: clamp(16px, 4vw, 32px); align-items: flex-start; padding-bottom: var(--gap); border-bottom: 3px solid var(--bordo); }
+  .logo { width: clamp(64px, 12vw, 104px); height: auto; flex: none; }
+  @media (prefers-color-scheme: dark) { .logo { background: #fff; border-radius: 14px; padding: 8px; } }
+  @media (max-width: 480px) { .hdr { flex-direction: column; gap: 12px; } }
+  header .inst { color: var(--muted); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+  header h1 { color: var(--c1); font-weight: 650; letter-spacing: -.02em; font-size: clamp(28px, 6vw, 44px); line-height: 1.1; margin: 0; }
+  .desc { color: var(--muted); max-width: 62ch; margin: 14px 0 0; font-size: 15px; }
+  .bar-top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  .filtros { position: sticky; top: 0; z-index: 10; padding: 10px 0; margin: -10px 0; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+  .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--track); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .seg::-webkit-scrollbar { display: none; }
+  .seg button { border: 0; background: transparent; color: var(--muted); padding: 8px 18px; min-height: 36px; font: inherit; font-size: 14px; font-weight: 500; border-radius: 999px; cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
+  .seg button:hover { color: var(--c1); }
+  .seg button[aria-pressed="true"] { background: var(--c1); color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  .seg button:focus-visible, select:focus-visible { outline: 2px solid var(--c1); outline-offset: 2px; }
+  .muted-sm { font-size: 13px; color: var(--muted); }
+  label.sel { font-size: 13px; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  select { font: inherit; font-size: 14px; padding: 8px 32px 8px 12px; min-height: 38px; border: 0; border-radius: 10px; background: var(--track) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2371717a' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center; color: var(--fg); appearance: none; -webkit-appearance: none; cursor: pointer; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--soft); border-radius: var(--r); border: 1px solid var(--line); }
+  .kpi { padding: clamp(16px, 3vw, 24px); min-width: 0; }
+  .kpi + .kpi { border-left: 1px solid color-mix(in srgb, var(--bordo) 15%, transparent); }
+  .kpi .lbl { font-size: 13px; color: var(--muted); }
+  .kpi .val { color: var(--c1); font-size: clamp(26px, 4.5vw, 36px); font-weight: 650; letter-spacing: -.02em; line-height: 1.15; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+  .kpi .val.txt { font-size: clamp(18px, 2.6vw, 22px); letter-spacing: -.01em; }
+  .kpi .ctx { font-size: 12px; color: var(--muted); }
+  @media (max-width: 760px) {
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi:nth-child(3) { border-left: 0; }
+    .kpi:nth-child(n+3) { border-top: 1px solid color-mix(in srgb, var(--bordo) 15%, transparent); }
+  }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3.5vw, 28px); min-width: 0; }
+  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
+  h2 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 4px; }
+  .sub { font-size: 13px; color: var(--muted); margin: 0; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart text { fill: var(--muted); font-size: 12px; }
+  .chart .lab { fill: var(--fg); }
+  .axis line, .axis path { stroke: var(--line); }
+  .tip { position: absolute; pointer-events: none; background: var(--bordo); color: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 500; white-space: nowrap; z-index: 5; }
+  .tip[hidden] { display: none; }
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: -6px 0 10px; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+  .funnel { display: flex; flex-direction: column; gap: 12px; }
+  .frow { display: grid; grid-template-columns: minmax(110px, 32%) 1fr 44px; gap: 12px; align-items: center; font-size: 13px; }
+  .frow .t { height: 8px; background: var(--track); border-radius: 99px; overflow: hidden; }
+  .frow .t span { display: block; height: 100%; background: var(--c1); border-radius: 99px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .frow .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  @media (max-width: 480px) { .frow { grid-template-columns: 1fr 44px; } .frow .t { grid-column: 1 / -1; grid-row: 2; } }
+  .note { margin: 16px 0 0; padding: 10px 14px; border-radius: 10px; background: var(--soft); border-left: 3px solid var(--bordo); font-size: 12.5px; color: var(--fg); }
+  details { font-size: 13px; color: var(--muted); padding: 0 4px; }
+  details summary { cursor: pointer; color: var(--fg); font-weight: 500; list-style: none; }
+  details summary::before { content: "+ "; color: var(--c1); }
+  details[open] summary::before { content: "− "; }
+  details li { margin: 6px 0; }
+  footer { font-size: 12px; color: var(--muted); padding: 14px 4px 0; border-top: 1px solid var(--line); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hdr">
+    <img class="logo" alt="Biblioteca Mayor · Universidad Nacional de Córdoba" src="data:image/png;base64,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">
+    <div>
+    <p class="inst">CENDOC · Biblioteca Mayor · Universidad Nacional de Córdoba</p>
+    <h1>Solicitudes de diarios</h1>
+    <p class="desc">Este tablero sigue el servicio de consulta de periódicos del CENDOC: qué diarios y qué épocas se piden, quién los pide y para qué, y cuánto de esa demanda cubre la colección de la Biblioteca Mayor. Cruza tres registros: el formulario de solicitud, el RG CEN.012 de búsquedas y el inventario de diarios. Solo muestra números agregados, sin datos personales.</p>
+    </div>
+  </header>
+
+  <div class="bar-top filtros" role="group" aria-label="Filtrar por año">
+    <span class="seg" id="anios"></span>
+    <span id="rango-txt" class="muted-sm"></span>
+  </div>
+
+  <section class="kpis" aria-label="Indicadores principales">
+    <div class="kpi"><div class="lbl">Solicitudes</div><div class="val" id="k-sol">—</div><div class="ctx" id="k-sol-ctx">—</div></div>
+    <div class="kpi"><div class="lbl">Diarios distintos pedidos</div><div class="val" id="k-dia">—</div><div class="ctx">Títulos reconocidos en los pedidos</div></div>
+    <div class="kpi"><div class="lbl">Dentro de la colección</div><div class="val" id="k-cob">—</div><div class="ctx">Pedidos (diario + año) dentro del rango del inventario</div></div>
+    <div class="kpi"><div class="lbl">Más pedido</div><div class="val txt" id="k-top">—</div><div class="ctx" id="k-top-ctx">—</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2 id="bar-title">Diarios más pedidos</h2><p class="sub" id="bar-sub">Solicitudes que mencionan cada título.</p></div>
+      <label class="sel">Ver por&nbsp;
+        <select id="dim">
+          <option value="titulos">Diario</option>
+          <option value="decadas">Década pedida</option>
+          <option value="perfil">Perfil del solicitante</option>
+          <option value="tema">Tema de investigación</option>
+        </select>
+      </label>
+    </div>
+    <div class="chart" id="barras"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><div><h2>Evolución mensual</h2>
+    <p class="sub" id="linea-sub">Solicitudes recibidas por mes.</p></div></div>
+    <div class="legend" id="linea-leg"></div>
+    <div class="chart" id="linea"></div>
+    <p class="note">⚠ 2024–2025 proviene de la pestaña “2024-2025 histórico”, que tenía cada fila repetida 4 veces (se depuró a 220 solicitudes únicas) y parece incompleta. Comparar esos años con 2026 puede exagerar el crecimiento.</p>
+  </section>
+
+  <section class="card" id="gestion">
+    <div class="card-head"><div><h2>Del formulario al envío · 2026</h2>
+    <p class="sub">Solo 2026 tiene registradas las etapas de gestión (aprobación en el formulario; búsqueda, pago y envío en el RG).</p></div></div>
+    <div class="funnel" id="embudo"></div>
+  </section>
+
+  <details>
+    <summary>Cómo se calcularon los números</summary>
+    <ul>
+      <li>Fuentes: respuestas del formulario “Solicitud de Consulta de Periódicos” (pestañas 2026 DIARIOS y 2024-2025 histórico), RG CEN.012 (2026) pestaña DIARIOS 2026 e Inventario de diarios (pestañas Inventario y Diarios de Córdoba).</li>
+      <li>El diario y el año se leen del texto libre de cada pedido; alrededor de 1 de cada 10 pedidos no nombra un diario reconocible (“Otro / no identificado”).</li>
+      <li>“Dentro de la colección” compara el año pedido con el rango de años del inventario; no garantiza que ese tomo puntual exista.</li>
+      <li>El perfil es la primera opción marcada; el formulario 2026 cambió las categorías. Los temas se agrupan por palabras clave y son aproximados.</li>
+    </ul>
+  </details>
+
+  <footer>Datos al <span id="gen">—</span>. Elaborado por el Área de Difusión y CENDOC, Biblioteca Mayor UNC.</footer>
+</div>
+
+<script>
+const DATA = {"anios": {"Todos": {"solicitudes": 420, "diarios": 26, "pct_dentro": 92.8, "pct_ident": 90.7, "titulos": [["La Voz del Interior", 185], ["Los Principios", 76], ["La Libertad", 40], ["Otro / no identificado", 39], ["La Nación", 32], ["El Eco de Córdoba", 31], ["Córdoba (diario)", 21], ["El País (Córdoba)", 10], ["La Carcajada", 9], ["Clarín", 7], ["El Porvenir", 7], ["La Patria", 5]], "perfil": [["Docente / investigador", 138], ["Estudiante", 92], ["Público en general", 89], ["Profesional", 47], ["Tesista / investigador indep.", 38], ["Otro", 12], ["Sin dato", 4]], "tema": [["Sin clasificar (tema muy específico)", 156], ["Arte, música y cultura", 59], ["Historia familiar / genealogía", 33], ["Política, Estado y derecho", 31], ["Sociedad, trabajo y economía", 27], ["Ciudad, arquitectura y territorio", 26], ["Periodismo y medios", 24], ["Deportes", 20], ["Avisos, clasificados y edictos", 14], ["Educación, universidad y ciencia", 9], ["Historia (general)", 9], ["Investigación (sin tema explícito)", 7], ["Sin dato", 5]], "decadas": [["1850s", 1], ["1860s", 11], ["1870s", 26], ["1880s", 20], ["1890s", 30], ["1900s", 50], ["1910s", 66], ["1920s", 38], ["1930s", 70], ["1940s", 20], ["1950s", 30], ["1960s", 29], ["1970s", 50], ["1980s", 37], ["1990s", 23], ["2000s", 19], ["2010s", 15], ["2020s", 19]]}, "2024": {"solicitudes": 102, "diarios": 17, "pct_dentro": 94.7, "pct_ident": 90.2, "titulos": [["La Voz del Interior", 50], ["Los Principios", 21], ["Otro / no identificado", 10], ["El Eco de Córdoba", 7], ["El País (Córdoba)", 6], ["La Libertad", 5], ["La Nación", 4], ["Córdoba (diario)", 3], ["La Patria", 3], ["La Opinión", 3], ["La Carcajada", 2], ["Clarín", 1]], "perfil": [["Docente / investigador", 27], ["Estudiante", 25], ["Público en general", 17], ["Tesista / investigador indep.", 17], ["Profesional", 16]], "tema": [["Sin clasificar (tema muy específico)", 37], ["Arte, música y cultura", 19], ["Historia familiar / genealogía", 8], ["Sociedad, trabajo y economía", 8], ["Política, Estado y derecho", 7], ["Educación, universidad y ciencia", 5], ["Ciudad, arquitectura y territorio", 4], ["Periodismo y medios", 4], ["Investigación (sin tema explícito)", 3], ["Deportes", 3], ["Historia (general)", 2], ["Avisos, clasificados y edictos", 2]], "decadas": [["1860s", 2], ["1870s", 4], ["1880s", 8], ["1890s", 6], ["1900s", 11], ["1910s", 16], ["1920s", 14], ["1930s", 29], ["1940s", 3], ["1950s", 2], ["1960s", 6], ["1970s", 12], ["1980s", 16], ["1990s", 5], ["2000s", 5], ["2010s", 3], ["2020s", 2]]}, "2025": {"solicitudes": 119, "diarios": 17, "pct_dentro": 93.9, "pct_ident": 92.4, "titulos": [["La Voz del Interior", 54], ["Los Principios", 18], ["El Eco de Córdoba", 11], ["Otro / no identificado", 9], ["La Libertad", 9], ["La Nación", 8], ["Córdoba (diario)", 5], ["La Carcajada", 4], ["Clarín", 3], ["El Porvenir", 3], ["El Día", 2], ["La Razón", 1]], "perfil": [["Docente / investigador", 35], ["Estudiante", 27], ["Profesional", 22], ["Tesista / investigador indep.", 17], ["Público en general", 15], ["Otro", 2], ["Sin dato", 1]], "tema": [["Sin clasificar (tema muy específico)", 33], ["Ciudad, arquitectura y territorio", 14], ["Historia familiar / genealogía", 12], ["Periodismo y medios", 11], ["Política, Estado y derecho", 10], ["Deportes", 9], ["Avisos, clasificados y edictos", 8], ["Arte, música y cultura", 7], ["Sociedad, trabajo y economía", 6], ["Historia (general)", 4], ["Investigación (sin tema explícito)", 4], ["Sin dato", 1]], "decadas": [["1860s", 2], ["1870s", 14], ["1880s", 6], ["1890s", 2], ["1900s", 10], ["1910s", 22], ["1920s", 8], ["1930s", 21], ["1940s", 2], ["1950s", 19], ["1960s", 11], ["1970s", 7], ["1980s", 2], ["1990s", 5], ["2000s", 10], ["2010s", 9], ["2020s", 10]]}, "2026": {"solicitudes": 199, "diarios": 18, "pct_dentro": 90.9, "pct_ident": 89.9, "titulos": [["La Voz del Interior", 81], ["Los Principios", 37], ["La Libertad", 26], ["La Nación", 20], ["Otro / no identificado", 20], ["Córdoba (diario)", 13], ["El Eco de Córdoba", 13], ["La Prensa", 4], ["El Porvenir", 3], ["Clarín", 3], ["El País (Córdoba)", 3], ["La Carcajada", 3]], "perfil": [["Docente / investigador", 76], ["Público en general", 57], ["Estudiante", 40], ["Otro", 10], ["Profesional", 9], ["Tesista / investigador indep.", 4], ["Sin dato", 3]], "tema": [["Sin clasificar (tema muy específico)", 86], ["Arte, música y cultura", 33], ["Política, Estado y derecho", 14], ["Historia familiar / genealogía", 13], ["Sociedad, trabajo y economía", 13], ["Periodismo y medios", 9], ["Deportes", 8], ["Ciudad, arquitectura y territorio", 8], ["Sin dato", 4], ["Educación, universidad y ciencia", 4], ["Avisos, clasificados y edictos", 4], ["Historia (general)", 3]], "decadas": [["1850s", 1], ["1860s", 7], ["1870s", 8], ["1880s", 6], ["1890s", 22], ["1900s", 29], ["1910s", 28], ["1920s", 16], ["1930s", 20], ["1940s", 15], ["1950s", 9], ["1960s", 12], ["1970s", 31], ["1980s", 19], ["1990s", 13], ["2000s", 4], ["2010s", 3], ["2020s", 7]]}}, "mensual": [["2024-03", 7], ["2024-04", 8], ["2024-05", 23], ["2024-06", 8], ["2024-07", 7], ["2024-08", 8], ["2024-09", 18], ["2024-10", 6], ["2024-11", 11], ["2024-12", 6], ["2025-01", 1], ["2025-02", 12], ["2025-03", 8], ["2025-04", 3], ["2025-05", 12], ["2025-06", 9], ["2025-07", 7], ["2025-08", 13], ["2025-09", 15], ["2025-10", 27], ["2025-11", 4], ["2025-12", 8], ["2026-01", 2], ["2026-02", 18], ["2026-03", 14], ["2026-04", 24], ["2026-05", 26], ["2026-06", 23], ["2026-07", 10], ["2026-08", 20], ["2026-09", 17], ["2026-10", 26], ["2026-11", 19]], "gestion2026": {"aprobadas": 153, "rechazadas": 12, "rg": 148, "buscadas": 146, "pagadas": 58, "enviadas": 30}, "generado": "27/11/2026 20:00"};
+
+const fmt = (n) => Number(n).toLocaleString("es-AR");
+const pct = (n) => Number(n).toLocaleString("es-AR", { maximumFractionDigits: 1 }) + " %";
+const MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs = {}, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+let anio = "Todos";
+const ANIOS = ["Todos", "2024", "2025", "2026"];
+
+function tooltip(box) {
+  let t = box.querySelector(".tip");
+  if (!t) { t = document.createElement("div"); t.className = "tip"; t.hidden = true; box.appendChild(t); }
+  return {
+    show(ev, txt) {
+      t.textContent = txt; t.hidden = false;
+      const r = box.getBoundingClientRect();
+      const x = Math.min(Math.max(0, ev.clientX - r.left + 12), box.clientWidth - t.offsetWidth);
+      t.style.left = x + "px"; t.style.top = (ev.clientY - r.top - 34) + "px";
+    },
+    hide() { t.hidden = true; }
+  };
+}
+
+/* ---------- selector de año ---------- */
+const seg = document.getElementById("anios");
+ANIOS.forEach((a) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = a; b.dataset.a = a;
+  b.addEventListener("click", () => { anio = a; render(); });
+  seg.appendChild(b);
+});
+document.getElementById("dim").addEventListener("change", renderBarras);
+window.addEventListener("resize", () => { clearTimeout(window._rt); window._rt = setTimeout(render, 150); });
+
+/* ---------- indicadores ---------- */
+function renderKpis() {
+  const d = DATA.anios[anio];
+  document.getElementById("k-sol").textContent = fmt(d.solicitudes);
+  document.getElementById("k-sol-ctx").textContent = anio === "Todos" ? "Mar 2024 – nov 2026" : (anio === "2026" ? "Ene – nov 2026" : "Año " + anio);
+  document.getElementById("k-dia").textContent = fmt(d.diarios);
+  document.getElementById("k-cob").textContent = pct(d.pct_dentro);
+  const top = d.titulos.find((t) => t[0] !== "Otro / no identificado");
+  document.getElementById("k-top").textContent = top ? top[0] : "—";
+  document.getElementById("k-top-ctx").textContent = top ? fmt(top[1]) + " solicitudes (" + pct(100 * top[1] / d.solicitudes) + ")" : "—";
+  document.getElementById("rango-txt").textContent = anio === "Todos" ? "Mostrando 2024–2026" : "Mostrando " + anio;
+  seg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.a === anio)));
+}
+
+/* ---------- gráfico de barras horizontal ---------- */
+const DIMS = {
+  titulos: ["Diarios más pedidos", "Solicitudes que mencionan cada título (una solicitud puede pedir varios)."],
+  decadas: ["Qué épocas se piden", "Años mencionados en los pedidos, agrupados por década."],
+  perfil: ["Quién pide", "Perfil declarado en el formulario (primera opción marcada)."],
+  tema: ["Para qué se pide", "Tema de investigación agrupado por palabras clave (aproximado)."],
+};
+function renderBarras() {
+  const dim = document.getElementById("dim").value;
+  document.getElementById("bar-title").textContent = DIMS[dim][0];
+  document.getElementById("bar-sub").textContent = DIMS[dim][1];
+  const rows = DATA.anios[anio][dim];
+  const box = document.getElementById("barras");
+  box.replaceChildren();
+  const W = box.clientWidth || 700, rowH = 30, labW = Math.min(230, Math.max(110, W * 0.34)), valW = 44;
+  const H = rows.length * rowH + 4;
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": DIMS[dim][0] + ", " + anio }, box);
+  const max = Math.max(...rows.map((r) => r[1]), 1);
+  const tip = tooltip(box);
+  const c1 = css("--c1"), c3 = css("--c3");
+  rows.forEach(([lab, v], i) => {
+    const y = i * rowH;
+    const t = el("text", { x: labW - 8, y: y + rowH / 2 + 4, "text-anchor": "end", class: "lab" }, svg);
+    t.textContent = lab.length > 34 ? lab.slice(0, 33) + "…" : lab;
+    const w = Math.max(2, (W - labW - valW) * v / max);
+    el("rect", { x: labW, y: y + 9, width: W - labW - valW, height: rowH - 18, rx: (rowH - 18) / 2, fill: css("--track") }, svg);
+    el("rect", { x: labW, y: y + 9, width: w, height: rowH - 18, rx: (rowH - 18) / 2, fill: lab.startsWith("Otro") || lab.startsWith("Sin") ? c3 : c1 }, svg);
+    const n = el("text", { x: W - valW + 8, y: y + rowH / 2 + 4 }, svg); n.textContent = fmt(v);
+    const hit = el("rect", { x: 0, y, width: W, height: rowH, fill: "transparent" }, svg);
+    hit.addEventListener("pointermove", (ev) => tip.show(ev, lab + ": " + fmt(v)));
+    hit.addEventListener("pointerleave", () => tip.hide());
+  });
+}
+
+/* ---------- evolución temporal ---------- */
+function renderLinea() {
+  const all = DATA.mensual.map(([m, n]) => ({ m, n, y: m.slice(0, 4), mi: Number(m.slice(5)) - 1 }));
+  const box = document.getElementById("linea");
+  box.replaceChildren();
+  const leg = document.getElementById("linea-leg");
+  leg.replaceChildren();
+  const W = box.clientWidth || 700, H = W < 500 ? 220 : 280, m = { t: 14, r: 14, b: 30, l: 36 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, box);
+  const tip = tooltip(box);
+  const cols = { "2024": css("--c3"), "2025": css("--c2"), "2026": css("--c1") };
+  let series, xs, xlab;
+  if (anio === "Todos") {
+    // línea continua mar 2024 → nov 2026
+    series = [{ key: "Todos", pts: all, color: css("--c1") }];
+    xs = (i) => m.l + (W - m.l - m.r) * i / (all.length - 1);
+    xlab = all.map((p, i) => ({ i, txt: p.mi === 0 || i === 0 ? MESES[p.mi] + " " + p.y.slice(2) : (p.mi % 3 === 0 && i > 1 && W > 520 ? MESES[p.mi] : "") }));
+    svg.setAttribute("aria-label", "Solicitudes por mes, marzo 2024 a noviembre 2026");
+    document.getElementById("linea-sub").textContent = "Solicitudes recibidas por mes, marzo 2024 – noviembre 2026.";
+  } else {
+    // un año resaltado sobre los otros, eje ene–dic
+    series = ["2024", "2025", "2026"].map((y) => ({ key: y, pts: all.filter((p) => p.y === y), color: y === anio ? cols["2026"] : css("--c3"), on: y === anio }));
+    series.sort((a, b) => (a.on ? 1 : 0) - (b.on ? 1 : 0));
+    xs = (mi) => m.l + (W - m.l - m.r) * mi / 11;
+    xlab = MESES.map((txt, i) => ({ i, txt: W > 460 || i % 2 === 0 ? txt : "" }));
+    svg.setAttribute("aria-label", "Solicitudes por mes en " + anio + ", comparado con los otros años");
+    document.getElementById("linea-sub").textContent = "Solicitudes por mes en " + anio + " (resaltado) frente a los otros años.";
+    [["Año " + anio, cols["2026"]], ["Otros años", css("--c3")]].forEach(([t, c]) => { const s = document.createElement("span"); const i = document.createElement("i"); i.style.background = c; s.append(i, t); leg.appendChild(s); });
+  }
+  const maxV = Math.max(...all.map((p) => p.n));
+  const top = Math.ceil(maxV / 5) * 5;
+  const ys = (v) => H - m.b - (H - m.t - m.b) * v / top;
+  const g = el("g", { class: "axis" }, svg);
+  for (let v = 0; v <= top; v += top / 5) {
+    el("line", { x1: m.l, x2: W - m.r, y1: ys(v), y2: ys(v), "stroke-dasharray": v ? "3 4" : "" }, g);
+    const t = el("text", { x: m.l - 6, y: ys(v) + 4, "text-anchor": "end" }, svg); t.textContent = v;
+  }
+  xlab.forEach(({ i, txt }) => { if (!txt) return; const t = el("text", { x: xs(i), y: H - 10, "text-anchor": "middle" }, svg); t.textContent = txt; });
+  series.forEach((s) => {
+    const xOf = (p, i) => anio === "Todos" ? xs(i) : xs(p.mi);
+    const d = s.pts.map((p, i) => (i ? "L" : "M") + xOf(p, i).toFixed(1) + "," + ys(p.n).toFixed(1)).join("");
+    if (s.on || anio === "Todos") {
+      const x0 = xOf(s.pts[0], 0), x1 = xOf(s.pts[s.pts.length - 1], s.pts.length - 1);
+      el("path", { d: d + `L${x1},${ys(0)}L${x0},${ys(0)}Z`, fill: css("--warn"), "fill-opacity": matchMedia("(prefers-color-scheme: dark)").matches ? 0.12 : 0.35 }, svg);
+    }
+    el("path", { d, fill: "none", stroke: s.color, "stroke-width": s.on || anio === "Todos" ? 2.5 : 1.5, "stroke-linejoin": "round" }, svg);
+    if (s.on || anio === "Todos") {
+      s.pts.forEach((p, i) => {
+        el("circle", { cx: xOf(p, i), cy: ys(p.n), r: 3, fill: css("--panel"), stroke: s.color, "stroke-width": 2 }, svg);
+        const hit = el("circle", { cx: xOf(p, i), cy: ys(p.n), r: 12, fill: "transparent" }, svg);
+        hit.addEventListener("pointermove", (ev) => tip.show(ev, MESES[p.mi] + " " + p.y + ": " + fmt(p.n) + " solicitudes"));
+        hit.addEventListener("pointerleave", () => tip.hide());
+      });
+    }
+  });
+}
+
+/* ---------- embudo 2026 ---------- */
+function renderEmbudo() {
+  const g = DATA.gestion2026, tot = DATA.anios["2026"].solicitudes;
+  const pasos = [["Solicitudes recibidas", tot], ["Aprobadas", g.aprobadas], ["Registradas en el RG", g.rg], ["Con búsqueda registrada", g.buscadas], ["Pagadas", g.pagadas], ["Enviadas", g.enviadas]];
+  const box = document.getElementById("embudo");
+  box.replaceChildren();
+  pasos.forEach(([lab, v]) => {
+    const r = document.createElement("div"); r.className = "frow";
+    const a = document.createElement("div"); a.textContent = lab;
+    const t = document.createElement("div"); t.className = "t";
+    const s = document.createElement("span"); s.style.width = (100 * v / tot) + "%"; t.appendChild(s);
+    const n = document.createElement("div"); n.className = "n"; n.textContent = fmt(v);
+    r.title = lab + ": " + fmt(v) + " (" + pct(100 * v / tot) + " de lo recibido)";
+    r.append(a, t, n); box.appendChild(r);
+  });
+  document.getElementById("gestion").style.opacity = (anio === "Todos" || anio === "2026") ? 1 : 0.55;
+}
+
+function render() { renderKpis(); renderBarras(); renderLinea(); renderEmbudo(); }
+document.getElementById("gen").textContent = DATA.generado;
+render();
+</script>
+</body>
+</html>
